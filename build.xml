@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<project name="MoodleRegistration" default="run" basedir=".">
+
+    <property name="csv.file" value="users.csv"/>
+    <property name="xml.file" value="users.xml"/>
+    <property name="xsd.file" value="users.xsd"/>
+    <property name="xsl.file" value="userstosql.xsl"/>
+    <property name="sql.file" value="insert_users.sql"/>
+
+    <target name="hello">
+        <echo message="Hello World"/>
+    </target>
+
+    <target name="generate-xml">
+        <echo message="Generating XML from CSV..."/>
+        <exec executable="python3" failonerror="true">
+            <arg value="csvtoxml.py"/>
+        </exec>
+    </target>
+
+    <target name="validate" depends="generate-xml">
+    <echo message="Validating XML against XSD..."/>
+
+    <schemavalidate 
+        file="${xml.file}" 
+        noNamespaceFile="${xsd.file}" 
+        failonerror="true"/>
+
+    <echo message="XML validation successful"/>
+	</target>
+
+    <target name="transform" depends="validate">
+        <echo message="Transforming XML to SQL..."/>
+        <xslt in="${xml.file}" out="${sql.file}" style="${xsl.file}"/>
+        <echo message="SQL file generated: ${sql.file}"/>
+    </target>
+
+    <target name="run" depends="hello,transform">
+        <echo message="Build completed successfully"/>
+    </target>
+
+    <target name="clean">
+        <delete file="${xml.file}"/>
+        <delete file="${sql.file}"/>
+        <echo message="Generated files deleted"/>
+    </target>
+
+</project>
